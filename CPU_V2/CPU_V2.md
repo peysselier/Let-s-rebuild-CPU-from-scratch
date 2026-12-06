@@ -6,8 +6,8 @@
 
 ## Liste des opérations
 
-- **ALU** : ADD, SUB, NOR, AND, XOR, RSH
-- **CODE** : LDI,   
+- **ALU** : ADD, SUB, NOR, AND, XOR, RSH, ADI, INC, DEC
+- **CODE** : LDI, JMP, HLT
 
 ---
 
@@ -50,6 +50,19 @@ Dans `Ri`, on calcule `Rj - Rk`
 
 ---
 
+#### RSH
+
+- fait un decalage à gauche bit à bit de la valeur du registre
+- Syntaxe : RSH Ri
+
+**Exemple**
+
+`RSH R1`
+
+Si R1 = 00100100, au coup de clock suivant, R1 = 01001000
+
+---
+
 ### Opérations CODE
 
 #### LDI
@@ -62,14 +75,11 @@ Dans `Ri`, on calcule `Rj - Rk`
 
 ---
 
-#### RSH
+#### JMP 
 
-- fait un decalage à gauche bit à bit de la valeur du registre
-- Syntaxe : RSH Ri
+---
 
-**Exemple**
+#### HLT
 
-`RSH R1`
-
-Si R1 = 00100100, au coup de clock suivant, R1 = 01001000
+- Stop la clock
 

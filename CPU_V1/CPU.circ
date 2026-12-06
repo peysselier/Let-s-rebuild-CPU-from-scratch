@@ -10,6 +10,10 @@
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
     </tool>
+    <tool name="Clock">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="north"/>
+    </tool>
     <tool name="Ground">
       <a name="facing" val="north"/>
     </tool>

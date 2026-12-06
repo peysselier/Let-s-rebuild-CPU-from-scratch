@@ -1,7 +1,7 @@
-ALU = {
+OPCODE = { 'NOP':'0000', 'HLT':'0001',
     'ADD':'0010', 'SUB':'0011', 'NOR':'0100', 'AND':'0101', 
     'XOR':'0110', 'RSH':'0111','LDI':'1000','ADI':'1001',
-    'INC':'1001','DEC':'1001'
+    'INC':'1001','DEC':'1001','JMP':'1010'
     }
 
 WRITE = {
@@ -17,14 +17,20 @@ with open('fichier.txt', 'r') as f:
         tokens = ligne.strip().split()
         instr = tokens[0]
 
-        if instr in ALU:
-            opcode = ALU[instr]
+        if instr in OPCODE:
+            opcode = OPCODE[instr]
             
             if instr == 'LDI':
                 write = WRITE[tokens[1]]
                 value = bin(int(tokens[2]))[2:].zfill(8)
 
                 code_machine = opcode + ' ' + write  + ' ' + value[0:4] + ' ' + value[4:8] 
+
+            elif instr == 'NOP':
+                code_machine = opcode + ' ' + '0000' + ' ' + '0000' + ' ' + '0000'
+
+            elif instr == 'HLT':
+                code_machine = opcode + ' ' + '0000' + ' ' + '0000' + ' ' + '0000'
 
             elif instr == 'RSH':
                 read = WRITE[tokens[1]]
@@ -46,6 +52,11 @@ with open('fichier.txt', 'r') as f:
                 read = WRITE[tokens[1]]
 
                 code_machine = opcode + ' ' + read + ' ' + '1111' + ' ' + '1111'
+
+            elif instr == 'JMP':
+                value = bin(int(tokens[1]))[2:].zfill(12)
+
+                code_machine = opcode + ' ' + value[0:4] + ' ' + value[4:8] + ' ' + value[8:12] 
 
             else:
                 write = WRITE[tokens[3]]
