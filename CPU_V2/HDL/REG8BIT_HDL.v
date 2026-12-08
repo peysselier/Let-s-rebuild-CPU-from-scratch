@@ -24,11 +24,15 @@ module D_FLIPFLOP(Q, Qbar, res, D, C);
 
 endmodule
 
-module REG8BIT(Q, Qbar, D, C, res);
+module REG8BIT_HDL(Q, Qbar, D, en, clk, res);
     output [7:0] Q, Qbar;
     input [7:0] D;
-    input C, res;
+    input en, clk, res;
+    wire [7:0] D_mux;
 
-    D_FLIPFLOP d[7:0] (.Q(Q), .Qbar(Qbar), .D(D), .C(C), .res(res));
+    assign D_mux = en ? D : Q;
+
+    D_FLIPFLOP d[7:0] (.Q(Q), .Qbar(Qbar), .D(D_mux), .C(clk), .res(res));
+
 
 endmodule

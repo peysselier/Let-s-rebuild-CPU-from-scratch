@@ -24,45 +24,45 @@ with open('fichier.txt', 'r') as f:
                 write = WRITE[tokens[1]]
                 value = bin(int(tokens[2]))[2:].zfill(8)
 
-                code_machine = opcode + ' ' + write  + ' ' + value[0:4] + ' ' + value[4:8] 
+                code_machine = opcode + '_' + write  + '_' + value[0:4] + '_' + value[4:8] 
 
             elif instr == 'NOP':
-                code_machine = opcode + ' ' + '0000' + ' ' + '0000' + ' ' + '0000'
+                code_machine = opcode + '_' + '0000' + '_' + '0000' + '_' + '0000'
 
             elif instr == 'HLT':
-                code_machine = opcode + ' ' + '0000' + ' ' + '0000' + ' ' + '0000'
+                code_machine = opcode + '_' + '0000' + '_' + '0000' + '_' + '0000'
 
             elif instr == 'RSH':
                 read = WRITE[tokens[1]]
 
-                code_machine = opcode + ' ' + read + ' ' + '0000' + ' ' + read
+                code_machine = opcode + '_' + read + '_' + '0000' + '_' + read
 
             elif instr == 'ADI':
                 read = WRITE[tokens[1]]
                 value = bin(int(tokens[2]))[2:].zfill(8)
 
-                code_machine = opcode + ' ' + read + ' ' + value[0:4] + ' ' + value[4:8] 
+                code_machine = opcode + '_' + read + '_' + value[0:4] + '_' + value[4:8] 
 
             elif instr == 'INC':
                 read = WRITE[tokens[1]]
 
-                code_machine = opcode + ' ' + read + ' ' + '0000' + ' ' + '0001'
+                code_machine = opcode + '_' + read + '_' + '0000' + '_' + '0001'
 
             elif instr == 'DEC':
                 read = WRITE[tokens[1]]
 
-                code_machine = opcode + ' ' + read + ' ' + '1111' + ' ' + '1111'
+                code_machine = opcode + '_' + read + '_' + '1111' + '_' + '1111'
 
             elif instr == 'JMP':
                 value = bin(int(tokens[1]))[2:].zfill(12)
 
-                code_machine = opcode + ' ' + value[0:4] + ' ' + value[4:8] + ' ' + value[8:12] 
+                code_machine = opcode + '_' + value[0:4] + '_' + value[4:8] + '_' + value[8:12] 
 
             else:
                 write = WRITE[tokens[3]]
                 read1 = WRITE[tokens[1]]
                 read2 = WRITE[tokens[2]]
             
-                code_machine = opcode + ' ' + read1 + ' ' + read2 + ' ' + write
+                code_machine = opcode + '_' + read1 + '_' + read2 + '_' + write
 
             print(code_machine)
