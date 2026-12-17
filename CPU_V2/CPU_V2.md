@@ -71,11 +71,46 @@ Si R1 = 00100100, au coup de clock suivant, R1 = 01001000
 - Syntaxe : LDI Ri A
 
 - `Ri` : registre écrit  
-- `A` : nombre en décimal
+- `A` : nombre en décimal (<256)
 
 ---
 
 #### JMP 
+
+- Permet de mettre une valeur dans le program counter pour pouvoir faire des boucles
+- Syntaxe : JMP A
+
+- `A` : nombre en décimal (<1024)
+
+---
+
+#### BRH
+
+- permet de jump si une condition est vrai
+- les conditions sont:
+  - zero `(=)` : si le derniere resultat de l'ALU est zero `(A=B)`
+  - notzero `(!=)` : si le dernier resultat de l'ALU n'est pas zero `(A!=B)`
+  - carry `(>=)` : si le derniere resultat de l'ALU est un overflow `(A>=B)`
+  - notcarry `(<)` : si le derniere resultat de l'ALU n'est un overflow `(A<B)`
+
+- Syntaxe : BRH setting A
+
+- `A` : nombre en décimal (<1024)
+
+---
+
+#### CMP
+
+- permet de comparer deux registres
+- Syntaxe : CMP Rj Rk
+- C'est equivalent a `SUB Rj Rk Ri` avec Ri egale a R0
+
+**Exemple : Branch to 7 si R1 < R2**
+
+`CMP R1 R2`
+`BRH < 7`
+
+Met le program counter a 7 si R1 < R2
 
 ---
 
