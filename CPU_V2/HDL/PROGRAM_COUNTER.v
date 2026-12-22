@@ -1,8 +1,11 @@
-module PROGRAM_COUNTER(addr_out, addr_in, res, load);
-    output [9:0] addr_out;
-    input [9:0] addr_in;
-    input res, load;
+// Sous-circuit Program_Counter :
 
-    REG10BIT_HDL reg1(.Q(addr_out), .Qbar(), .D(addr_in), .clk(clk), .res(res));
+module Program_Counter(addr_out, addr, clk, rst);
+
+    output [9:0] addr_out;
+    input [9:0] addr;
+    input clk, rst;
+
+    REG10BIT reg1(.Q(addr_out), .D(addr), .en(1'b1), .clk(clk), .clr(rst));
 
 endmodule

@@ -1,6 +1,0 @@
-CAL .salut
-HLT
-.salut LD1 R4 34
-LDI R5 45
-ADD R4 R5 R4
-RET

@@ -1,37 +1,38 @@
-module D_LATCH(Q, Qbar, D, C, res);
-    output Q, Qbar;
-    input D, C, res;
-    wire Dbar, X, Y, resbar;
+// Sous-circuit flags_ALU : memorise zero et carry du dernier resultat de
+// l'ALU (bascules D sur front descendant) et donne COND selon param :
+//   param = 00 : zero
+//   param = 01 : not zero
+//   param = 10 : carry
+//   param = 11 : not carry
 
-    not not1(Dbar, D);
-    not not2(resbar, res);
-    nand nand1(X, D, C, resbar);
-    nand nand2(Y, Dbar, C);
-    nand nand3(Q, X, Qbar);
-    nand nand4(Qbar, Y, Q, resbar);
+module flags_ALU(COND, OUTPUT_ALU, carry_ALU, param, clk, rst);
 
-endmodule
+    output COND;
+    input [7:0] OUTPUT_ALU;
+    input [1:0] param;
+    input carry_ALU, clk, rst;
 
-module D_FLIPFLOP(Q, Qbar, res, D, C);
-    output Q, Qbar;
-    input D, C, res;
-    wire Q1, Q1bar, Cbar;
+    wire [7:0] notALU;
+    wire D_zero, zero, zero_bar, carry, carry_bar;
+    wire not_zero, not_carry;
 
-    not not1(Cbar, C);
-    D_LATCH d1(.Q(Q1), .Qbar(Q1bar), .D(D), .C(Cbar), .res(res));
-    D_LATCH d2(.Q(Q), .Qbar(Qbar), .D(Q1), .C(C), .res(res));
+    not gate0(notALU[0], OUTPUT_ALU[0]);
+    not gate1(notALU[1], OUTPUT_ALU[1]);
+    not gate2(notALU[2], OUTPUT_ALU[2]);
+    not gate3(notALU[3], OUTPUT_ALU[3]);
+    not gate4(notALU[4], OUTPUT_ALU[4]);
+    not gate5(notALU[5], OUTPUT_ALU[5]);
+    not gate6(notALU[6], OUTPUT_ALU[6]);
+    not gate7(notALU[7], OUTPUT_ALU[7]);
+    and gate8(D_zero, notALU[0], notALU[1], notALU[2], notALU[3],
+                      notALU[4], notALU[5], notALU[6], notALU[7]);
 
-endmodule
+    D_FLIPFLOP_FALLING ff_zero (.Q(zero),  .Qbar(zero_bar),  .res(rst), .D(D_zero),    .C(clk));
+    D_FLIPFLOP_FALLING ff_carry(.Q(carry), .Qbar(carry_bar), .res(rst), .D(carry_ALU), .C(clk));
 
-module flags_ALU(zero, carry, ALU, res, clk, carry_ALU);
-    output zero, carry;
-    input [7:0] ALU;
-    input rst, clk, carry_ALU;
-    wire D;
+    not gate9 (not_zero, zero);
+    not gate10(not_carry, carry);
 
-    and gate1(D, ~ALU[0], ~ALU[1], ~ALU[2], ~ALU[3], ~ALU[4], ~ALU[5], ~ALU[6], ~ALU[7]);
-
-    D_FLIPFLOP gate2(.Q(carry), .Qbar(), .D(carry_ALU), .C(clk), .res(res));
-    D_FLIPFLOP gate3(.Q(zero), .Qbar(), .D(D), .C(clk), .res(res));
+    MUX #(.SEL(2), .WIDTH(1)) mux(.out(COND), .in({not_carry, carry, not_zero, zero}), .sel(param));
 
 endmodule

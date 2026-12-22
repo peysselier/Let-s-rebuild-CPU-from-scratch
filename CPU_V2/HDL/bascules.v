@@ -1,3 +1,4 @@
+// Verrou D a portes NAND
 module D_LATCH(Q, Qbar, D, C, res);
     output Q, Qbar;
     input D, C, res;
@@ -12,6 +13,7 @@ module D_LATCH(Q, Qbar, D, C, res);
 
 endmodule
 
+// Bascule D, front montant
 module D_FLIPFLOP(Q, Qbar, res, D, C);
     output Q, Qbar;
     input D, C, res;
@@ -21,17 +23,16 @@ module D_FLIPFLOP(Q, Qbar, res, D, C);
     D_LATCH d1(.Q(Q1), .Qbar(Q1bar), .D(D), .C(Cbar), .res(res));
     D_LATCH d2(.Q(Q), .Qbar(Qbar), .D(Q1), .C(C), .res(res));
 
-
 endmodule
 
-module REG10BIT_HDL(Q, Qbar, D, clk, res);
-    output [9:0] Q, Qbar;
-    input [9:0] D;
-    input clk, res;
-    wire [9:0] D_mux;
+// Bascule D, front descendant
+module D_FLIPFLOP_FALLING(Q, Qbar, res, D, C);
+    output Q, Qbar;
+    input D, C, res;
+    wire Q1, Q1bar, Cbar;
 
-    assign D_mux = en ? D : Q;
-
-    D_FLIPFLOP d[9:0] (.Q(Q), .Qbar(Qbar), .D(D_mux), .C(clk), .res(res));
+    not not1(Cbar, C);
+    D_LATCH d1(.Q(Q1), .Qbar(Q1bar), .D(D), .C(C), .res(res));
+    D_LATCH d2(.Q(Q), .Qbar(Qbar), .D(Q1), .C(Cbar), .res(res));
 
 endmodule
