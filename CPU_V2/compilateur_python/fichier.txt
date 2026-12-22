@@ -1,0 +1,5 @@
+LDI R1 7
+.boucle
+DEC R1
+BRH nz .boucle
+HLT
