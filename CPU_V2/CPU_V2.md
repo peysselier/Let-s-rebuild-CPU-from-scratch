@@ -1,23 +1,27 @@
-# Mini CPU
+# CPU_V2
 
-64 registres de code
+Processeur 8 bits, instructions sur 16 bits
 
-15 registres CPU
+Mémoire programme de 64 instructions
+
+15 registres CPU de 8 bits (`R1` à `R15`), plus `R0` qui vaut toujours 0
+
+256 registres de données de 8 bits
 
 ## Liste des opérations
 
-## Instructions réelles (opcode propre)
+### Instructions réelles (opcode propre)
  
-- **SYSTÈME** : NOP, HLT
-- **ALU** : ADD, SUB, NOR, AND, XOR, RSH
-- **IMMÉDIAT** : LDI, ADI
-- **MÉMOIRE** : LOD, STR
-- **SAUTS** : JMP, BRH, CAL, RET
+- **[SYSTÈME](#système)** : NOP, HLT
+- **[ALU](#opérations-dalu)** : ADD, SUB, NOR, AND, XOR, RSH
+- **[IMMÉDIAT](#immédiat)** : LDI, ADI
+- **[MÉMOIRE](#mémoire)** : LOD, STR
+- **[SAUTS](#sauts)** : JMP, BRH, CAL, RET
  
-## Pseudo-instructions (traduites par l'assembleur)
+### Pseudo-instructions (traduites par l'assembleur)
  
-- **ALU** : CMP, MOV, LSH, NOT, NEG
-- **IMMÉDIAT** : INC, DEC
+- **[ALU](#pseudo-instructions-alu)** : CMP, MOV, LSH, NOT, NEG
+- **[IMMÉDIAT](#pseudo-instructions-immédiat)** : INC, DEC
  
 ## Syntaxes
  
@@ -25,27 +29,28 @@
  
 #### NOP
  
-- Ne fait rien, remplit la ligne du code machine de zero
+- Ne fait rien, remplit la ligne du code machine de zéros
  
 #### HLT
  
-- Stop la clock
+- Arrête la clock
  
 ### Opérations d'ALU
  
-- `Ri` : registre de destination (écrit)
-- `Rj` et `Rk` : registres opérés
+- `Rs1` et `Rs2` : registres opérés (lus)
+- `Rd` : registre de destination (écrit)
  
 **Exemple avec SUB :**
  
-`SUB Rj Rk Ri`  
+`SUB Rs1 Rs2 Rd`  
  
-Dans `Ri`, on calcule `Rj - Rk`
+Dans `Rd`, on calcule `Rs1 - Rs2`
  
 #### RSH
  
-- fait un decalage à droite bit à bit de la valeur du registre
-- Syntaxe : RSH Ri
+- Décale d'un bit vers la droite la valeur du registre
+- Syntaxe : RSH Rs [Rd]
+- Écrit le résultat dans `Rd`, optionnel (`Rs` si absent)
  
 **Exemple**
  
@@ -58,29 +63,29 @@ Si R1 = 00100100, au coup de clock suivant, R1 = 00010010
 #### LDI
  
 - Permet de mettre une valeur dans un registre du `Reg File`
-- Syntaxe : LDI Ri A
+- Syntaxe : LDI Rd A
  
-- `Ri` : registre écrit  
-- `A` : nombre en décimal (<256)
+- `Rd` : registre écrit  
+- `A` : nombre en décimal (de -128 à 255)
  
 #### ADI
  
 - Permet d'ajouter une valeur à un registre du `Reg File`
-- Syntaxe : ADI Ri A
+- Syntaxe : ADI Rd A
  
-- `Ri` : registre écrit  
-- `A` : nombre en décimal
+- `Rd` : registre lu puis écrit (`Rd = Rd + A`)  
+- `A` : nombre en décimal (de -128 à 255)
  
 ### Mémoire
  
 #### LOD
  
-- ecri la valeur d'un registre `data memory` dans un registre CPU
-- Syntaxe : LOD Ri Rj A
-- Ecrit dans `Rj` la valeur de la `data memory` situee a l'adresse `Ri + A`
+- Écrit la valeur d'un registre de la `data memory` dans un registre CPU
+- Syntaxe : LOD Rs Rd [A]
+- Écrit dans `Rd` la valeur de la `data memory` située à l'adresse `Rs + A`
  
-- `Ri` : registre qui contient l'adresse de base (lu)
-- `Rj` : registre CPU de destination (écrit)
+- `Rs` : registre qui contient l'adresse de base (lu)
+- `Rd` : registre CPU de destination (écrit)
 - `A` : offset, nombre en décimal (<16), optionnel (0 si absent)
  
 **Exemple : Lire l'adresse 12**
@@ -88,100 +93,107 @@ Si R1 = 00100100, au coup de clock suivant, R1 = 00010010
 `LDI R1 10`  
 `LOD R1 R2 2`  
  
-Met dans R2 la valeur stockee a l'adresse 10 + 2 = 12 de la `data memory`
+Met dans R2 la valeur stockée à l'adresse 10 + 2 = 12 de la `data memory`
  
 #### STR
  
-- Ecrit la valeur d'un registre CPU dans la `data memory` 
-- Syntaxe : STR Ri Rj A
-- A un ofset
-- Ecrit la valeur de `Rj` dans la `data memory` a l'adresse `Ri + A`
+- Écrit la valeur d'un registre CPU dans la `data memory`
+- Syntaxe : STR Rs1 Rs2 [A]
+- Écrit la valeur de `Rs2` dans la `data memory` à l'adresse `Rs1 + A`
  
-- `Ri` : registre qui contient l'adresse de base (lu)
-- `Rj` : registre CPU dont la valeur est stockee (lu)
+- `Rs1` : registre qui contient l'adresse de base (lu)
+- `Rs2` : registre CPU dont la valeur est stockée (lu)
 - `A` : offset, nombre en décimal (<16), optionnel (0 si absent)
  
-**Exemple : Ecrire 42 a l'adresse 12**
+**Exemple : Écrire 42 à l'adresse 12**
  
 `LDI R1 10`  
 `LDI R2 42`  
 `STR R1 R2 2`  
  
-Met 42 a l'adresse 10 + 2 = 12 de la `data memory`
+Met 42 à l'adresse 10 + 2 = 12 de la `data memory`
+
  
 ### Sauts
  
 #### JMP 
  
-- Permet de mettre une valeur dans le program counter pour pouvoir faire des boucles
+- Met une valeur dans le program counter, par exemple pour faire des boucles
 - Syntaxe : JMP A
  
-- `A` : nombre en décimal (<1024)
+- `A` : nombre en décimal (<64) ou label
  
 #### BRH
  
-- permet de jump si une condition est vrai
-- les conditions sont:
-  - zero `(=)` : si le derniere resultat de l'ALU est zero `(A=B)`
-  - notzero `(!=)` : si le dernier resultat de l'ALU n'est pas zero `(A!=B)`
-  - carry `(>=)` : si le derniere resultat de l'ALU est un overflow `(A>=B)`
-  - notcarry `(<)` : si le derniere resultat de l'ALU n'est un overflow `(A<B)`
+- Permet de sauter si une condition est vraie
+- Les conditions sont :
+  - zero `(=)` : si le dernier résultat de l'ALU est zéro `(A=B)`
+  - notzero `(!=)` : si le dernier résultat de l'ALU n'est pas zéro `(A!=B)`
+  - carry `(>=)` : si la dernière opération de l'ALU a produit une retenue `(A>=B)`
+  - notcarry `(<)` : si la dernière opération de l'ALU n'a pas produit de retenue `(A<B)`
  
 - Syntaxe : BRH setting A
  
-- `A` : nombre en décimal (<1024)
+- `A` : nombre en décimal (<64) ou label
  
 #### CAL
  
-- Permet de faire des appels de code entre deux instruction
-- Syntaxe : CAL value
-- Value peut etre un nombre decimal ou un label
+- Appelle un sous-programme : enregistre l'adresse de l'instruction suivante, puis saute à `A`
+- Jusqu'à 15 appels peuvent être imbriqués
+- Syntaxe : CAL A
  
-**Exemple : Appelle l'instruction ADI**
+- `A` : nombre en décimal (<64) ou label
+ 
+**Exemple : Appeler le sous-programme `.add`**
  
 `     CAL .add`  
+`     HLT`  
 `.add ADI R1 1`  
+`     RET`  
  
-Fait plus 1 au registre R1
+Ajoute 1 au registre R1, puis s'arrête
  
 #### RET
  
-- Permet de retourne a l'adresse du precedent appel
-- Se place obligatoirement a la fin d'une declaration avec un label
+- Retourne à l'instruction qui suit le dernier `CAL`
+- Se place à la fin d'un sous-programme appelé avec `CAL`
 - Syntaxe : RET
  
 **Exemple : Syntaxe**
  
 `     CAL .add`  
+`     HLT`  
 `.add ADI R1 1`  
 `     RET`  
  
-Reviens a l'adresse du CAL un fois l'addition faite
+Revient à l'instruction qui suit le `CAL` (ici `HLT`) une fois l'addition faite. Sans le `HLT`, le programme continuerait dans `.add` et ferait l'addition une deuxième fois
  
 ### Pseudo-instructions ALU
  
 #### CMP
  
-- permet de comparer deux registres
-- Syntaxe : CMP Rj Rk
-- C'est equivalent a `SUB Rj Rk Ri` avec Ri egale a R0
+- Permet de comparer deux registres
+- Syntaxe : CMP Rs1 Rs2
+- Équivalent à `SUB Rs1 Rs2 R0` : seuls les flags sont modifiés
  
-**Exemple : Branch to 7 if R1 < R2**
+**Exemple : Sauter à l'adresse 7 si R1 < R2**
  
 `CMP R1 R2`  
 `BRH < 7`  
  
-Met le program counter a 7 si R1 < R2
+Met le program counter à 7 si R1 < R2
  
 #### MOV
  
-- Permet de deplacer un registre cpu d'une adresse a une autre
-- Syntaxe : MOV R2 R8
+- Copie la valeur d'un registre CPU dans un autre
+- Syntaxe : MOV Rs Rd
+- Écrit `Rs` dans `Rd`
  
 #### LSH
  
-- fait un decalage à gauche bit à bit de la valeur du registre
-- Syntaxe : LSH Ri
+- Décale d'un bit vers la gauche la valeur du registre
+- Syntaxe : LSH Rs [Rd]
+- Écrit le résultat dans `Rd`, optionnel (`Rs` si absent)
  
 **Exemple**
  
@@ -191,25 +203,24 @@ Si R1 = 00100100, au coup de clock suivant, R1 = 01001000
  
 #### NOT
  
-- Permet de calculer la negation d'un registre
-- Syntaxe : NOT Ri Rj
-- Ecrit ¬Ri dans Rj 
+- Inverse tous les bits d'un registre
+- Syntaxe : NOT Rs Rd
+- Écrit ¬Rs dans Rd
  
 #### NEG
  
-- Permet de rendre une valeur nagative
-- Syntaxe : NEG Ri Rj
-- Ecrit -Ri dans Rj
+- Calcule l'opposé d'une valeur (complément à 2)
+- Syntaxe : NEG Rs Rd
+- Écrit -Rs dans Rd
  
 ### Pseudo-instructions immédiat
  
 #### INC
  
-- Permet de d'ajouter 1 à un registre
-- Syntaxe : INC Ri
+- Permet d'ajouter 1 à un registre
+- Syntaxe : INC Rd
  
 #### DEC
  
-- Permet retrancher 1 à un registre
-- Syntaxe : DEC Ri
- 
+- Permet de retrancher 1 à un registre
+- Syntaxe : DEC Rd

@@ -1,4 +1,4 @@
-# Mini CPU
+# CPU_V1
 
 64 registres de code
 
@@ -6,8 +6,8 @@
 
 ## Liste des opérations
 
-- **ALU** : ADD, OR, XNOR, NAND, NOR, XOR, AND, SUB  
-- **CODE** : LOAD, HALT, JUMP, JUMPIF  
+- **[ALU](#opérations-dalu)** : ADD, OR, XNOR, NAND, NOR, XOR, AND, SUB  
+- **[CODE](#opérations-code)** : LOAD, HALT, JUMP, JUMPIF  
 
 ---
 
@@ -15,12 +15,14 @@
 
 ### Opérations d'ALU
 
-- `Ri` : registre de destination (écrit)
-- `Rj` et `Rk` : registres opérés
+- `Rd` : registre de destination (écrit)
+- `Rs1` et `Rs2` : registres opérés (lus)
 
 **Exemple avec SUB :**
 
-Dans `R3`, on calcule `R1 - R2`
+`SUB Rd Rs1 Rs2`  
+
+Dans `Rd`, on calcule `Rs1 - Rs2`
 
 ---
 
@@ -36,9 +38,9 @@ Dans `R3`, on calcule `R1 - R2`
 #### LOAD
 
 - Permet de mettre une valeur dans un registre  
-- Syntaxe : LOAD Ri A
+- Syntaxe : LOAD Rd A
 
-- `Ri` : registre écrit  
+- `Rd` : registre écrit  
 - `A` : nombre décimal  
 
 ---
